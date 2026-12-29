@@ -1452,6 +1452,32 @@ input[type=datetime-local]{border-radius:10px;border:1px solid #dcd3bf;padding:8
 .azul .lp-foot{background:radial-gradient(ellipse at 50% 30%,#2e3592,#1c2160 60%,#12164a)!important;border-top:3px solid #ffcc29!important}
 .azul .lp-foot .rd i{box-shadow:0 0 0 1px #0b0e35,0 1px 2px #0008!important}
 .azul .rolebtn.wine{background:linear-gradient(135deg,#c8141c,#8e0e15)!important}
+
+.dlg.dlgL{padding:0;overflow:hidden;width:min(450px,100%);border:1px solid #c9a22766;border-radius:18px;box-shadow:0 30px 70px #000a,0 0 0 1px #ffffff14}
+.dlgL>.gorro{display:none!important}
+.dlgL .lgh{position:relative;display:flex;gap:14px;align-items:center;padding:22px 22px 20px;color:#fff;background:radial-gradient(ellipse at 15% 0,#1f6a4c,#0f3d2d 65%,#0a2a1f)}
+.dlgL .lgh::before{content:"";position:absolute;inset:0;background-image:linear-gradient(#ffffff08 1px,transparent 1px),linear-gradient(90deg,#ffffff08 1px,transparent 1px);background-size:22px 22px;pointer-events:none}
+.dlgL .lgh::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:linear-gradient(90deg,transparent,#c9a227 30%,#e6c869 50%,#c9a227 70%,transparent)}
+.dlgL .lgl{position:relative;flex:none;width:60px;height:60px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 0 0 2px #c9a227,0 8px 18px #0007}
+.dlgL .lgl img{width:52px;height:52px;object-fit:contain;border-radius:50%}
+.dlgL .lgh>div{position:relative;flex:1;min-width:0}
+.dlgL .lgh small{display:block;font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#e6c869;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dlgL .lgh h3{margin:3px 0 0;padding:0!important;min-height:0!important;font-size:22px;line-height:1.15;color:#fff}
+.dlgL .lgs{position:relative;flex:none;width:38px;height:38px;border-radius:11px;display:grid;place-items:center;color:#e6c869;background:#ffffff14;border:1px solid #e6c86955}
+.dlgL .lgs svg{width:20px;height:20px}
+.dlgL .lgb{padding:18px 22px 22px;background:linear-gradient(180deg,#fbfcfb,#fff)}
+.dlgL .lgb>.note{margin:0;color:#4b5a53}
+.dlgL .f{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#2a3b33}
+.dlgL .ifl{position:relative;display:block;margin-top:6px}
+.dlgL .ifl svg{position:absolute;left:13px;top:50%;width:18px;height:18px;transform:translateY(-50%);color:#0f3d2d;opacity:.75;pointer-events:none}
+.dlgL .ifl input{width:100%;min-height:48px;padding:10px 14px 10px 42px!important;font-size:16px!important;font-weight:400;letter-spacing:0;text-transform:none;color:#14241c;background:#f4f7f5!important;border:1px solid #cfdcd5!important;border-radius:12px!important;transition:border-color .15s,box-shadow .15s,background .15s}
+.dlgL .ifl input:focus{outline:none;background:#fff!important;border-color:#c9a227!important;box-shadow:0 0 0 4px #c9a22733!important}
+.dlgL .ifl input:-webkit-autofill,.dlgL .ifl input:-webkit-autofill:hover,.dlgL .ifl input:-webkit-autofill:focus{-webkit-box-shadow:0 0 0 60px #f4f7f5 inset!important;-webkit-text-fill-color:#14241c!important;caret-color:#14241c}
+.dlgL #lerr:not(:empty){padding:9px 12px;border-radius:10px;font-size:14px;color:#9b1c1c;background:#fdeeee;border:1px solid #f2c4c4}
+.dlgL .row{gap:10px;margin-top:4px;flex-wrap:wrap}
+.dlgL .row .btn{min-height:44px;border-radius:11px;padding:0 16px}
+.dlgL .row .btn.p{min-width:130px;font-weight:700}
+@media(max-width:480px){.dlgL .row .btn{flex:1}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -1594,7 +1620,7 @@ async function nuevaJornada(reusar){
 
 /* ---------- utilidades UI ---------- */
 function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',3200)}
-function modal(html){$('#dlg').innerHTML='<span class="gorro" aria-hidden="true"></span>'+html;$('#ov').classList.add('on');$('#dlg').querySelector('input,button')?.focus()}
+function modal(html){$('#dlg').className='dlg';$('#dlg').innerHTML='<span class="gorro" aria-hidden="true"></span>'+html;$('#ov').classList.add('on');$('#dlg').querySelector('input,button')?.focus()}
 function close(){$('#ov').classList.remove('on')}
 function ask(msg,ok,label='Confirmar'){modal(`<h3>${esc(msg)}</h3><div class="row" style="margin-top:16px;justify-content:flex-end"><button class="btn" data-a="x">Cancelar</button><button class="btn p" id="askok">${esc(label)}</button></div>`);$('#askok').onclick=()=>{close();ok()}}
 async function copy(t){try{await navigator.clipboard.writeText(t);toast('Copiado. Ya lo puedes pegar en WhatsApp.')}catch(e){modal(`<h3>Copia este texto</h3><textarea style="min-height:260px">${esc(t)}</textarea><div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn" data-a="x">Cerrar</button></div>`)}}
@@ -2892,7 +2918,7 @@ const SBDB={doc(path){const ref={
 let SESION=false,EMAIL='';
 const SBUSER={async canEdit(){const{data}=await SB.auth.getSession();SESION=!!data?.session;EMAIL=data?.session?.user?.email||'';if(!SESION)return false;const r=await SB.rpc('relampago_es_admin');if(r.error)return true;return!!r.data}};
 function loginAdmin(rolDeseado='admin'){
- modal(`<h3>${rolDeseado==='admin'?'Ingreso de administrador':'Consulta privada'}</h3><p class="note">${rolDeseado==='admin'?'Use el correo y la contraseña del administrador del torneo.':'Ingrese con la cuenta que le dio el organizador.'}</p><form id="flog" class="fields" style="grid-template-columns:1fr;margin-top:10px"><label class="f">Correo<input type="text" id="lmail" autocomplete="username" inputmode="email"></label><label class="f">Contraseña<input type="password" id="lpass" autocomplete="current-password" style="background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 11px;font-size:16px;min-height:42px;width:100%"></label><p class="note" id="lerr" style="color:var(--red);margin:0"></p><div class="row" style="justify-content:flex-end"><button type="button" class="btn" id="lpart">Entrar como participante</button><button class="btn p">Ingresar</button></div></form>`);
+ modal(`<div class="lgh"><span class="lgl"><img src="${MK.logo}" alt=""></span><div><small>${MK.club}</small><h3>${rolDeseado==='admin'?'Ingreso de administrador':'Consulta privada'}</h3></div><span class="lgs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 4.5 3.4 8 8 9 4.6-1 8-4.5 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg></span></div><div class="lgb"><p class="note">${rolDeseado==='admin'?'Use el correo y la contraseña del administrador del torneo.':'Ingrese con la cuenta que le dio el organizador.'}</p><form id="flog" class="fields" style="grid-template-columns:1fr;margin-top:10px"><label class="f">Correo<span class="ifl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><input type="text" id="lmail" autocomplete="username" inputmode="email" placeholder="correo@ejemplo.com"></span></label><label class="f">Contraseña<span class="ifl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><input type="password" id="lpass" autocomplete="current-password" placeholder="••••••••"></span></label><p class="note" id="lerr" style="margin:0"></p><div class="row" style="justify-content:flex-end"><button type="button" class="btn" id="lpart">Entrar como participante</button><button class="btn p">Ingresar</button></div></form></div>`);$('#dlg').classList.add('dlgL');
  $('#lpart').onclick=()=>{close();elegirRol('part')};
  $('#flog').onsubmit=async e=>{e.preventDefault();$('#lerr').textContent='Verificando…';
   const{error}=await SB.auth.signInWithPassword({email:$('#lmail').value.trim(),password:$('#lpass').value});
