@@ -1478,6 +1478,9 @@ input[type=datetime-local]{border-radius:10px;border:1px solid #dcd3bf;padding:8
 .dlgL .row .btn{min-height:44px;border-radius:11px;padding:0 16px}
 .dlgL .row .btn.p{min-width:130px;font-weight:700}
 @media(max-width:480px){.dlgL .row .btn{flex:1}}
+
+.pfm .tr{display:none}.pfm.rec .tr{display:inline}.pfm.rec .tb{display:none}
+.pfm.rec label.ppct{display:none}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -2151,9 +2154,10 @@ function celebrar(){
 
 
 /* ---------- premiación ---------- */
-const PREM0=()=>({insc:100000,pagan:0,pct:80,extra:0,modo:'fijo',pub:true,mil:true,
+const PREM00=()=>({insc:100000,pagan:0,pct:80,extra:0,modo:'fijo',pub:true,mil:true,
  p:[{k:'1',n:'Campeón',c:1,pct:50,v:1500000,e:'Trofeo'},{k:'2',n:'Subcampeón',c:1,pct:16.5,v:500000,e:'Medalla de plata'},{k:'3',n:'Terceros (dos semifinalistas)',c:2,pct:16.5,v:250000,e:'Medalla de bronce'},{k:'5',n:'Del 5.º al 8.º puesto',c:4,pct:13.5,v:100000,e:''}],
  s:[{k:'mp',n:'Mejor promedio general',v:0,e:''},{k:'sm',n:'Mejor serie',v:100000,e:''}]});
+const PREM0=()=>{const d=PREM00(),m=MK.premios;return m?Object.assign(d,JSON.parse(JSON.stringify(m))):d};
 function prem(){if(!T.prem)T.prem=PREM0();const P=T.prem;if(!P.m100){P.m100=1;if(P.insc===20000)P.insc=100000;if(T.pagoCfg&&T.pagoCfg.valor===20000)T.pagoCfg.valor=100000}return P}
 const cop=v=>'$ '+Math.round(v||0).toLocaleString('es-CO');
 function premCalc(){
@@ -2164,10 +2168,10 @@ function premCalc(){
  const gan={'1':fin?.w?[fin.w]:[],'2':fin?.w?[fin.w===fin.a?fin.b:fin.a]:[],'3':per(1),'5':per(2)};
  const tod=statsTodos().filter(x=>x.ent>0),mp=tod.slice().sort((a,b)=>b.prom-a.prom)[0],sm=tod.slice().sort((a,b)=>b.sm-a.sm)[0];
  const sg={mp:mp?[{id:mp.id,d:'Prom. '+f3(mp.prom)}]:[],sm:sm&&sm.sm?[{id:sm.id,d:'Serie de '+sm.sm}]:[]};
- const filas=P.p.map(x=>{const tot=P.modo==='fijo'?(x.v||0)*x.c:bolsa*(x.pct||0)/100,cu=rd(tot/x.c);return{...x,cu,tot:cu*x.c,ids:gan[x.k]||[]}});
+ const filas=P.p.map(x=>{const tot=P.modo==='fijo'?(x.v||0)*x.c:(P.modo==='rec'?rec+(P.extra||0):bolsa)*(x.pct||0)/100,cu=rd(tot/x.c);return{...x,cu,tot:cu*x.c,ids:gan[x.k]||[]}});
  const esp=P.s.filter(x=>x.v>0||x.e).map(x=>({...x,ids:sg[x.k]||[]}));
  const rep=filas.reduce((a,f)=>a+f.tot,0)+esp.reduce((a,x)=>a+(x.v||0),0);
- if(P.modo==='fijo')bolsa=rep;
+ if(P.modo==='fijo'||P.modo==='rec')bolsa=rep;
  return{P,pag,rec,bolsa,filas,esp,rep,org:rec+(P.extra||0)-rep,fin:!!fin?.w,sumPct:P.p.reduce((a,x)=>a+(+x.pct||0),0)};
 }
 function vPremios(){
@@ -2183,7 +2187,7 @@ function vPremios(){
  const otrosH=otros.length?`<div class="potros">${otros.map(o=>`<div class="pot"><span class="poti">${o.esp?'★':esc(o.k)}</span><div class="potb"><span class="ptag">${esc(o.n)}</span><div class="potw">${o.esp?(o.ids.length?o.ids.map(x=>`${esc(nm(x.id))} <small>${esc(x.d)}${C.fin?'':' · provisional'}</small>`).join(', '):'<i>Por definir</i>'):(o.ids.length?o.ids.map(id=>esc(nm(id))).join(', '):`<i>Por definir · ${o.c} jugadores</i>`)}</div></div><div class="pota">${o.esp?(o.v?cop(o.v):'—'):(o.cu?cop(o.cu):'—')}${!o.esp&&o.c>1&&o.cu?'<small>c/u</small>':''}</div></div>`).join('')}</div>`:'';
 
  let h=`<div class="row" style="justify-content:space-between;align-items:flex-start"><div><h2>Premiación</h2><p class="lead" style="margin:0">${C.fin?'Premiación definida con el resultado de la final.':'Los ganadores se completan solos a medida que avanza el cuadro final.'}</p></div><button class="btn" id="bpcopy">Copiar premiación</button></div>
- <div class="pkp">${ADMIN?`<div><span>Inscritos que pagan</span><b>${C.pag}</b><small>${P.pagan?'Valor fijado':T.jug.some(j=>j.pago==='pagado')?'Marcados como pagados':'Confirmados'}</small></div><div><span>Valor inscripción</span><b>${cop(P.insc)}</b></div><div><span>Recaudo</span><b>${cop(C.rec)}</b></div>`:''}<div class="hl"><span>Bolsa de premios</span><b>${cop(C.bolsa)}</b><small>${P.modo==='fijo'?'Total a repartir en premios':P.pct+' % del recaudo'}${P.extra?' + '+cop(P.extra)+' de aporte':''}</small></div>${ADMIN?`<div><span>Queda para la organización</span><b class="${C.org<0?'neg':''}">${cop(C.org)}</b></div>`:''}</div>
+ <div class="pkp">${ADMIN?`<div><span>Inscritos que pagan</span><b>${C.pag}</b><small>${P.pagan?'Valor fijado':T.jug.some(j=>j.pago==='pagado')?'Marcados como pagados':'Confirmados'}</small></div><div><span>Valor inscripción</span><b>${cop(P.insc)}</b></div><div><span>Recaudo</span><b>${cop(C.rec)}</b></div>`:''}<div class="hl"><span>Bolsa de premios</span><b>${cop(C.bolsa)}</b><small>${P.modo==='fijo'?'Total a repartir en premios':P.modo==='rec'?(+C.sumPct.toFixed(2))+' % del recaudo':P.pct+' % del recaudo'}${P.extra?' + '+cop(P.extra)+' de aporte':''}</small></div>${ADMIN?`<div><span>${P.modo==='rec'?'Administración':'Queda para la organización'}</span><b class="${C.org<0?'neg':''}">${cop(C.org)}</b>${P.modo==='rec'&&C.rec?`<small>${+(100-C.sumPct).toFixed(2)} % del recaudo</small>`:''}</div>`:''}</div>
  <div class="podio2">${pod(f2,'p2',MED('#ffffff','#c9d1d8','#7d8a94','2'),92,2)}${pod(f1,'p1',MED('#fff1b8','#e2b93b','#8a6413','1'),130,1)}${pod(f3_,'p3',MED('#ffd9b8','#d38a52','#7a3d14','3'),64,3)}</div>${otrosH}
  <div class="g2" style="margin-top:20px"><div class="gh"><span class="gl"><span>$</span></span><div class="gt"><b>Distribución de premios</b><small>${C.filas.length} puestos${C.esp.length?' · '+C.esp.length+' premios especiales':''}</small></div></div>
  <div class="scroll"><table class="gtb ptab"><thead><tr><th>Puesto</th><th>Ganador</th>${P.modo==='fijo'?'':'<th class="n">%</th>'}<th class="n">Premio</th><th>En especie</th></tr></thead><tbody>
@@ -2191,16 +2195,16 @@ function vPremios(){
  ${C.esp.map(x=>`<tr><td><span class="pos st">★</span> ${esc(x.n)}</td><td>${x.ids.length?x.ids.map(o=>`<span class="pw">${bandera(J(o.id)?.nac)}${esc(nm(o.id))}<small>${o.d}${C.fin?'':' · provisional'}</small></span>`).join(''):'<span class="pw tbd">Por definir</span>'}</td>${P.modo==='fijo'?'':'<td class="n">—</td>'}<td class="n"><b>${x.v?cop(x.v):'—'}</b></td><td>${esc(x.e||'—')}</td></tr>`).join('')}
  </tbody></table></div><div class="gfoot"><span><i></i>Total a repartir</span><b>${cop(C.rep)}</b></div></div>`;
  if(ADMIN){
-  h+=`<div class="card pfm${P.modo==='fijo'?' fijo':''}" id="pfm" style="margin-top:20px"><h3>Configurar premiación</h3><p class="note">Define la inscripción y cómo se reparte la bolsa. Los ganadores salen solos del cuadro final y de las estadísticas.</p>
+  h+=`<div class="card pfm${P.modo==='fijo'?' fijo':''}${P.modo==='rec'?' rec':''}" id="pfm" style="margin-top:20px"><h3>Configurar premiación</h3><p class="note">Define la inscripción y cómo se reparte la bolsa. Los ganadores salen solos del cuadro final y de las estadísticas.</p>
   <div class="cols3"><label class="f">Valor de la inscripción ($)<input type="number" id="pIns" min="0" step="1000" value="${P.insc||0}"></label>
   <label class="f">Jugadores que pagan<input type="number" id="pPag" min="0" value="${P.pagan||''}" placeholder="Auto: ${conf().length} confirmados"></label>
   <label class="f">Aporte adicional / patrocinio ($)<input type="number" id="pExt" min="0" step="1000" value="${P.extra||0}"></label>
-  <label class="f">Forma de repartir<select id="pMod"><option value="pct"${P.modo!=='fijo'?' selected':''}>Porcentaje de la bolsa</option><option value="fijo"${P.modo==='fijo'?' selected':''}>Valores fijos por jugador</option></select></label>
+  <label class="f">Forma de repartir<select id="pMod"><option value="rec"${P.modo==='rec'?' selected':''}>Porcentaje del recaudo</option><option value="pct"${P.modo!=='fijo'&&P.modo!=='rec'?' selected':''}>Porcentaje de la bolsa</option><option value="fijo"${P.modo==='fijo'?' selected':''}>Valores fijos por jugador</option></select></label>
   <label class="f ppct">% del recaudo para premios<input type="number" id="pPct" min="0" max="100" value="${P.pct}"></label>
   <label class="f">Redondeo<select id="pMil"><option value="1"${P.mil?' selected':''}>A miles (hacia abajo)</option><option value="0"${P.mil?'':' selected'}>Sin redondear</option></select></label></div>
-  <h4 style="margin:18px 0 8px">Puestos</h4><div class="scroll"><table class="pcfg"><thead><tr><th>Puesto</th><th>Jugadores</th><th class="ppct">% de la bolsa</th><th class="pfij">Valor por jugador ($)</th><th>Premio en especie</th></tr></thead><tbody>
+  <h4 style="margin:18px 0 8px">Puestos</h4><div class="scroll"><table class="pcfg"><thead><tr><th>Puesto</th><th>Jugadores</th><th class="ppct"><span class="tb">% de la bolsa</span><span class="tr">% del recaudo</span></th><th class="pfij">Valor por jugador ($)</th><th>Premio en especie</th></tr></thead><tbody>
   ${P.p.map((x,i)=>`<tr><td><input data-pn="${i}" value="${esc(x.n)}"></td><td class="n">${x.c}</td><td class="ppct"><input type="number" data-pp="${i}" min="0" max="100" step="0.5" value="${x.pct||0}"></td><td class="pfij"><input type="number" data-pv="${i}" min="0" step="1000" value="${x.v||0}"></td><td><input data-pe="${i}" value="${esc(x.e||'')}" placeholder="Trofeo, medalla…"></td></tr>`).join('')}
-  </tbody></table></div><p class="note ppct" id="pSum">Suma de porcentajes: <b>${C.sumPct} %</b>${C.sumPct!==100?' · debería ser 100 %':''}</p>
+  </tbody></table></div><p class="note ppct" id="pSum">Suma de porcentajes: <b>${C.sumPct} %</b>${P.modo==='rec'?` · administración: <b>${+(100-C.sumPct).toFixed(2)} %</b>`:C.sumPct!==100?' · debería ser 100 %':''}</p>
   <h4 style="margin:18px 0 8px">Premios especiales</h4><div class="scroll"><table class="pcfg"><thead><tr><th>Premio</th><th>Valor ($)</th><th>En especie</th></tr></thead><tbody>
   ${P.s.map((x,i)=>`<tr><td>${esc(x.n)}</td><td><input type="number" data-sv="${i}" min="0" step="1000" value="${x.v||0}"></td><td><input data-se="${i}" value="${esc(x.e||'')}" placeholder="Opcional"></td></tr>`).join('')}
   </tbody></table></div><p class="note">Un premio especial con valor 0 y sin premio en especie no se muestra.</p>
@@ -2213,9 +2217,9 @@ function bindPremios(){
  const f=$('#pfm');
  const c=$('#bpcopy');if(c)c.onclick=()=>{const C=premCalc();copy(`PREMIACIÓN · ${T.nombre.toUpperCase()}\n${T.sede||''} · ${fmtR(T.fecha,T.fecha2)}\nBolsa de premios: ${cop(C.bolsa)}\n\n`+C.filas.map(x=>`${x.n}: ${x.cu?cop(x.cu)+(x.c>1?' c/u':''):''}${x.e?(x.cu?' + ':'')+x.e:''}${x.ids.length?' – '+x.ids.map(nm).join(', '):''}`).join('\n')+(C.esp.length?'\n\n'+C.esp.map(x=>`${x.n}: ${x.v?cop(x.v):''}${x.e?(x.v?' + ':'')+x.e:''}${x.ids.length?' – '+nm(x.ids[0].id):''}`).join('\n'):''))};
  if(!f)return;
- const sum=()=>{const s=[...f.querySelectorAll('[data-pp]')].reduce((a,x)=>a+(parseFloat(x.value)||0),0);$('#pSum').innerHTML=`Suma de porcentajes: <b>${+s.toFixed(2)} %</b>${Math.abs(s-100)>.01?' · debería ser 100 %':''}`};
+ const sum=()=>{const s=[...f.querySelectorAll('[data-pp]')].reduce((a,x)=>a+(parseFloat(x.value)||0),0);$('#pSum').innerHTML=`Suma de porcentajes: <b>${+s.toFixed(2)} %</b>${f.classList.contains('rec')?` · administración: <b>${+(100-s).toFixed(2)} %</b>`:Math.abs(s-100)>.01?' · debería ser 100 %':''}`};
  f.querySelectorAll('[data-pp]').forEach(x=>x.oninput=sum);
- $('#pMod').onchange=e=>f.classList.toggle('fijo',e.target.value==='fijo');
+ $('#pMod').onchange=e=>{f.classList.toggle('fijo',e.target.value==='fijo');f.classList.toggle('rec',e.target.value==='rec')};
  $('#bpreset').onclick=()=>ask('¿Restablecer la premiación a los valores iniciales?',()=>{T.prem=PREM0();save();toast('Premiación restablecida.')},'Restablecer');
  $('#bpsave').onclick=()=>{const P=prem(),n=(s,d=0)=>{const v=parseFloat(String(s).replace(',','.'));return isFinite(v)&&v>=0?v:d};
   P.insc=n($('#pIns').value);P.pagan=Math.round(n($('#pPag').value));P.extra=n($('#pExt').value);P.modo=$('#pMod').value;P.pct=Math.min(100,n($('#pPct').value,80));P.mil=$('#pMil').value==='1';P.pub=$('#pPub').checked;

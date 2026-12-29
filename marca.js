@@ -40,5 +40,21 @@ window.MARCA = {
   fondoClaro: "#f5f6fa",
   estilo: "azul",                         // "azul" = azul del escudo con dorado · "amarillo" = fondos amarillos con letras rojo vino
   navidad: false,                         // false = sin gorros, Papá Noel ni adornos navideños
+  // Premiación: inscripción y reparto del dinero recaudado
+  //  modo "rec" = porcentajes sobre TODO lo recaudado; lo que no se reparte queda para administración
+  premios: {
+    insc: 50000,
+    modo: "rec",
+    mil: true,
+    p: [
+      { k: "1", n: "Campeón", c: 1, pct: 40, v: 0, e: "Trofeo" },
+      { k: "2", n: "Subcampeón", c: 1, pct: 20, v: 0, e: "Medalla de plata" },
+      { k: "3", n: "Tercer y cuarto puesto (semifinalistas)", c: 2, pct: 20, v: 0, e: "Medalla de bronce" }
+    ],
+    s: [
+      { k: "mp", n: "Mejor promedio general", v: 0, e: "" },
+      { k: "sm", n: "Mejor serie", v: 0, e: "" }
+    ]
+  },
   franja: ["#da121a", "#ffffff", "#fcdd09"]
 };
